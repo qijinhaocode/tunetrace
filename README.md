@@ -1,6 +1,6 @@
 # 拾音 · TuneTrace
 
-一个本地优先的音频转 MIDI 原型。网页负责显示、选声部和试听；旋律音符、速度与拍号由本机运行的 [MuScriptor](https://github.com/muscriptor/muscriptor) 模型识别，调性与每小节和弦级数根据所选声部的旋律音符推测。
+一个本地优先的音频转 MIDI 原型。网页负责显示、选声部和试听；旋律音符、速度与拍号由本机运行的 [MuScriptor](https://github.com/muscriptor/muscriptor) 模型识别。分析会先推测调性，再按小节显示旋律，并将音高移调到 C 调视图标出音符和级数，最后根据旋律推荐每小节和弦级数。
 
 ## 本地运行
 

@@ -83,6 +83,27 @@ def _diatonic_triads(tonic: int, mode: str) -> list[dict[str, Any]]:
     return chords
 
 
+def _normalize_melody_note(
+    note: dict[str, Any], tonic: int, mode: str, bar_start: float, beat_seconds: float
+) -> dict[str, Any]:
+    normalized_pitch = note["pitch"] - tonic
+    pitch_class = normalized_pitch % 12
+    if mode == "major":
+        degree_labels = {0: "1", 2: "2", 4: "3", 5: "4", 7: "5", 9: "6", 11: "7"}
+    else:
+        degree_labels = {0: "1", 2: "2", 3: "♭3", 5: "4", 7: "5", 8: "♭6", 10: "♭7"}
+    chromatic_labels = ("1", "♭2", "2", "♭3", "3", "4", "♭5", "5", "♭6", "6", "♭7", "7")
+    octave = math.floor(normalized_pitch / 12) - 1
+    return {
+        "note": f"{PITCH_NAMES[pitch_class]}{octave}",
+        "degree": degree_labels.get(pitch_class, chromatic_labels[pitch_class]),
+        "start": round(float(note["start"]), 3),
+        "duration": round(float(note["end"] - note["start"]), 3),
+        "beat": round((float(note["start"]) - bar_start) / beat_seconds + 1, 2),
+        "duration_beats": round((float(note["end"]) - float(note["start"])) / beat_seconds, 2),
+    }
+
+
 def infer_harmony(
     notes: list[dict[str, Any]], tempo: int, meter: str
 ) -> dict[str, Any]:
@@ -151,6 +172,11 @@ def infer_harmony(
         best_score, best_chord = scored[0]
         second_score = scored[1][0]
         confidence = max(0.0, min(1.0, (best_score - second_score) / total_weight))
+        melody = [
+            _normalize_melody_note(note, tonic, mode, bar_start, beat_seconds)
+            for note in notes
+            if bar_start <= note["start"] < bar_end
+        ]
         bars.append({
             "bar": bar_index + 1,
             "start": round(bar_start, 3),
@@ -158,6 +184,7 @@ def infer_harmony(
             "degree": best_chord["degree"],
             "symbol": best_chord["symbol"],
             "confidence": round(confidence, 2),
+            "notes": melody,
         })
     return {"key": key_info, "chords": bars}
 
