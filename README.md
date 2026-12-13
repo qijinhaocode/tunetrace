@@ -10,11 +10,11 @@
 2. 在项目目录安装依赖、登录 Hugging Face 并启动本地服务：
 
    ```sh
-   python3 -m venv .venv
+   python3.10 -m venv .venv
    source .venv/bin/activate
    python -m pip install -r requirements.txt
    hf auth login
-   uvicorn server:app --host 127.0.0.1 --port 8765
+   uvicorn server:app --host 127.0.0.1 --port 8766
    ```
 
 3. 用浏览器打开 `index.html`，导入音频并点击“分析音频”。模型首次加载会下载权重，之后会使用本机缓存。
