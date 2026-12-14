@@ -13,13 +13,14 @@ from typing import Any
 import pretty_midi
 from fastapi import FastAPI, File, HTTPException, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import FileResponse
 from muscriptor import TranscriptionModel
 from starlette.concurrency import run_in_threadpool
 
 app = FastAPI(title="TuneTrace local transcription")
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["null", "https://qijinhaocode.github.io", "http://127.0.0.1:8000", "http://localhost:8000"],
+    allow_origins=["null", "https://qijinhaocode.github.io", "http://127.0.0.1:8000", "http://localhost:8000", "http://127.0.0.1:8766", "http://localhost:8766"],
     allow_methods=["POST", "GET"],
     allow_headers=["*"],
 )
@@ -192,6 +193,11 @@ def infer_harmony(
 @app.get("/api/health")
 def health() -> dict[str, str]:
     return {"status": "ok", "model": MODEL_SIZE}
+
+
+@app.get("/")
+def home() -> FileResponse:
+    return FileResponse(Path(__file__).with_name("index.html"))
 
 
 def get_model() -> TranscriptionModel:
